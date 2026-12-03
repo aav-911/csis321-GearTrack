@@ -28,28 +28,19 @@ export default function EquipmentList() {
   const [sortDirection, setSortDirection] = useState("asc");
 
   useEffect(() => {
-    let isCurrent = true;
-
-    // Load the persisted rows for display; rendering and filtering do not mutate them.
+    // asynch get from supabase
     async function loadEquipment() {
       const { data, error } = await supabase.from("Equipment").select("*");
-
-      if (!isCurrent) return;
 
       if (error) {
         setError(error.message);
       } else {
         setItems(data ?? []);
-        setError("");
       }
 
       setLoading(false);
     }
     loadEquipment();
-
-    return () => {
-      isCurrent = false;
-    };
   }, [page]);
 
   // find location
@@ -257,8 +248,8 @@ export default function EquipmentList() {
 
                   <tbody>
                     {/* maps over sorted / filtered items. */}
-                    {sortedAndFilteredItems.map((item, index) => (
-                      <tr key={item.id ?? item["ID Tag"] ?? `${item.Equipment}-${item.Location}-${index}`}>
+                    {sortedAndFilteredItems.map((item) => (
+                      <tr key={item.id}>
                         <td>{item.Grouping}</td>
                         <td>
                           {item.Equipment}
