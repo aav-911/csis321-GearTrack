@@ -97,9 +97,16 @@ function FormField()
 
     // button for confirm / push
     const handleConfirm = async () => {
+        const count = countInput.trim() === '' ? 1 : Number(countInput);
+
         // check for all fields !empty
         if (!equipmentName || !makeInput || !modelVal || !locationInput || !groupingInput || !idTagInput || !ownerInput) {
             alert('Missing one or more field');
+            return;
+        }
+
+        if (!Number.isInteger(count) || count < 0) {
+            alert('Count must be a whole number greater than or equal to zero');
             return;
         }
 
@@ -123,7 +130,7 @@ function FormField()
                     Location: locationInput,
                     Grouping: groupingInput,
                     "ID Tag": idTagInput,
-                    Count: parseInt(countInput, 10) || 1,
+                    Count: count,
                     Owner: ownerInput,
                     "Serial Number": serialNumInput,
                     Status: statusInput,
@@ -418,10 +425,14 @@ function FormField()
             <div>
                 <input
                     type="number"
-                    min="1"
+                    min="0"
+                    step="1"
                     placeholder="Count"
                     value={countInput}
-                    onChange={(e) => setCountInput(e.target.value)}
+                    onChange={(e) => {
+                        const value = e.target.value;
+                        setCountInput(value !== '' && Number(value) < 0 ? '0' : value);
+                    }}
                     style={{padding: '6px', width: '100%', boxSizing: 'border-box'}}
                 />
             </div>
